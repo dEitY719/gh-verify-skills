@@ -8,6 +8,7 @@ description: >-
   /gh-verify:exception-merge-checklist, /devx:exception-merge-checklist,
   /devx-exception-merge-checklist,
   "예외 트랙 머지 전 점검", "exception PR pre-merge audit".
+disable-model-invocation: true
 license: MIT
 allowed-tools: Bash, Read, Grep, Glob, Edit
 metadata:
