@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/gh-verify-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # gh-verify-skills
 
 Five skills that stand between a pull request and a trusted merge — the
@@ -53,6 +55,12 @@ proves a **fresh clone's**. Both also run on an unmerged PR branch.
 ```
 /plugin marketplace add dEitY719/gh-verify-skills
 /plugin install gh-verify@gh-verify-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/gh-verify-skills
 ```
 
 ### Codex
@@ -155,29 +163,8 @@ a migration later.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by
-[`dEitY719/harness-skills`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml)
-(dEitY719/dotfiles#1410 D-10) — manifest parsing, required files, skill frontmatter,
-progressive-disclosure line limits, the Codex description budget, version
-agreement, shellcheck, and an emoji gate.
-
-Shared checks are not defined here. To change what is validated across the
-fleet, open a PR against `harness-skills`; a merge to its `main` ships to all
-fifteen repos at once.
-
-One input is tuned for this repo and documented inline in `validate.yml`:
-`allow-emoji-paths`, for the one reference file that specifies the dotfiles
-ai-metrics footer. `max-skill-lines` is left at the shared default of 100 —
-every `SKILL.md` here is under it.
-
-[`tests/run.sh`](tests/run.sh) is this repo's own self-check, which the shared
-workflow runs automatically for any repo that tracks one. It asserts the other
-half of the progressive-disclosure rule: no `SKILL.md` line over 120
-characters. The shared 100-line limit is a proxy for a file a reader can hold
-in their head, and a 421-character line satisfies the proxy while defeating it
-(dEitY719/gh-verify-skills#34). Override the width with
-`MAX_SKILL_LINE_LENGTH` when running it by hand.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 
