@@ -61,9 +61,9 @@ Record `START_TS=$(date +%s)`.
 
 ## Step 4: Decide what to verify (`references/targets.md`)
 
-우선순위: 연결된 **이슈의 AC**(체크 무관) → PR `Test plan` 미체크 항목(최종 diff 와 대조) → 라우트 추론(진입점까지) → `AskUserQuestion`. `- [x]` 를 통과로
-취급하지 않는다. 이어서 **각 분기에 도달할 데이터 상태**(계정·레코드)를 API 로 찾고 **feature flag 게이트**가 열려 있는지 확인한다 — 닫혀 있으면 결함이 아니라 미검증이며 켤지 말지를
-묻는다. 도달 불가 분기는 `unverified[]`.
+우선순위: 연결된 **이슈의 AC**(체크 무관) → PR `Verification Evidence`·`Test plan` 미체크 항목(최종 diff 와 대조) → 라우트 추론(진입점까지) →
+`AskUserQuestion`. `- [x]` 를 통과로 취급하지 않는다. 이어서 **각 분기에 도달할 데이터 상태**(계정·레코드)를 API 로 찾고 **feature flag 게이트**가 열려 있는지
+확인한다 — 닫혀 있으면 결함이 아니라 미검증이며 켤지 말지를 묻는다. 도달 불가 분기는 `unverified[]`.
 
 ## Step 5: Driver + session (pre-verification assertions 2·3)
 

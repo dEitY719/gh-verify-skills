@@ -55,9 +55,10 @@ merge 가 재작성한다). `state != MERGED` 또는 `.mergeCommit.oid == null` 
 
 ## Step 4: 주장 목록과 검증 명령 (F-4 · F-5)
 
-주장 우선순위: 연결된 **이슈의 AC**(체크 무관) → PR `Test plan` 미체크 항목 → 커밋 메시지의 `검증:` 줄 → `AskUserQuestion`. `- [x]` 를 통과로 보지 않고
-**diff 에서 주장을 만들지 않는다**. 검증 명령은 `gh-issue:implement` 와 같은 사다리: `AGENTS.md`/`CLAUDE.md`/`README` → `tox.ini` →
-`pyproject.toml` → `package.json` `test` → `tests/*.bats` → `.claude/scripts/test-*.sh`. 미탐지는 `Unverified:` 한 줄.
+주장 우선순위: 연결된 **이슈의 AC**(체크 무관) → PR `Verification Evidence`·`Test plan` 미체크 항목 → 커밋 메시지의 `검증:` 줄 → `AskUserQuestion`.
+`- [x]` 를 통과로 보지 않고 **diff 에서 주장을 만들지 않는다**. 검증 명령은 `gh-issue:implement` 와 같은 사다리: `AGENTS.md`/`CLAUDE.md`/`README` →
+`tox.ini` → `pyproject.toml` → `package.json` `test` → `tests/*.bats` → `.claude/scripts/test-*.sh`. 미탐지는
+`Unverified:` 한 줄.
 
 ## Step 5: 환경 변이 하 재실행 (`references/env-matrix.md`)
 
