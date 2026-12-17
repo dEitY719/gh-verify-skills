@@ -73,7 +73,7 @@ remote 다. `/gh-verify:merged upstream` 처럼 PR 자동 감지 + remote 지정
    만들고(`headRefOid` 금지), 이후 모든 실행은 그 클론 안에서만 한다. 클론 실패 · HEAD 불일치 ·
    `git status --porcelain` 이 비어 있지 않음은 측정하지 않고 정지다. 이어서 클론과 작업 트리에서 실제로
    실행되는 테스트 케이스의 이름·개수를 비교해 한쪽에만 있는 케이스를 발견으로 올린다.
-4. **Step 4 — 주장 목록과 검증 명령.** 연결 이슈의 AC → PR `Test plan` 미체크 항목 → 커밋 메시지의 `검증:`
+4. **Step 4 — 주장 목록과 검증 명령.** 연결 이슈의 AC → PR `Verification Evidence`·`Test plan` 미체크 항목 → 커밋 메시지의 `검증:`
    줄 → 질의 순으로 주장을 모으고, 프로젝트 자체 검증 명령을 사다리(`AGENTS.md`/`CLAUDE.md`/`README` →
    `tox.ini` → `pyproject.toml` → `package.json` `test` → `tests/*.bats` → `.claude/scripts/test-*.sh`)로
    찾는다. 미탐지는 `Unverified:` 한 줄.

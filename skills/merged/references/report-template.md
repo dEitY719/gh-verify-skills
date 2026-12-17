@@ -10,7 +10,7 @@ SKILL.md **Step 8** 을 뒷받침한다. 설계 목표는 live 와 같다 — **
 [OK] PR #<N> merge-verified — <M>/<T> claims proven, <K> findings filed
   Repo:       <owner/name>                 (target repo for any new issue)
   Clone:      <path> @ <sha>               (= mergeCommit.oid · clean)
-  Claims:     <C> from <source>            (issue #<I> AC / PR Test plan / commit 검증: / asked)
+  Claims:     <C> from <source>            (issue #<I> AC / PR 검증 항목 / commit 검증: / asked)
   Runner:     <$TEST_CMD>                  (또는 not detected)
   Matrix:     default, path                (candidates not run: locale, eol — use --matrix full)
   Checks:     <주장별 pass/fail — 원천을 함께>
@@ -27,7 +27,7 @@ SKILL.md **Step 8** 을 뒷받침한다. 설계 목표는 live 와 같다 — **
 |---|---|---|
 | `Repo:` | 이슈 생성 **직전에** 출력한다 | 스킬은 dotfiles 에 살고 실행은 대상 레포에서 된다 — 오등록이 나는 구도 |
 | `Clone:` | 경로 · HEAD sha · 깨끗함 여부를 **항상** 적는다. 성공·실패 무관 | 어느 트리를 봤는지 사후에 알 수 없다 (F-2 의 존재 이유가 사라진다) |
-| `Claims:` | 개수와 **도출 출처**를 함께 (AC / Test plan / 커밋 / 질의) | 무엇을 근거로 그 주장을 골랐는지 재현 불가 |
+| `Claims:` | 개수와 **도출 출처**를 함께 (AC / PR 검증 항목 / 커밋 / 질의) | 무엇을 근거로 그 주장을 골랐는지 재현 불가 |
 | `Runner:` | 실제로 고른 명령. 미탐지면 `not detected` | 무엇을 돌렸는지 모르는 초록이 된다 |
 | `Matrix:` | **실제로 돈 축**만 적고, 안 돈 후보 축은 괄호로 함께 | 축 하나만 돌고도 전부 돈 것처럼 읽힌다 |
 | `Unproven:` | 차등에서 전후 동일한 주장. 끈 경우도 행을 남긴다 | 초록 테스트가 "수정이 동작한다" 로 잘못 승격된다 |
