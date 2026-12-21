@@ -3,8 +3,8 @@
 Harness-agnostic (dEitY719/gh-verify-skills#77): the harness running the skill
 first reviews the PR itself and fixes what it finds (claude: `/code-review high
 --fix` + `/simplify`; codex / opencode / agy / hermes: an in-session `thorough`
-review), then fans out **every reviewer** in parallel — `claude` ∥ `codex` ∥
-`opencode` ∥ `agy` ∥ `hermes` second opinions, or any `<ai>:<preset>` set
+review), then fans out **every reviewer** in parallel — this PC mode's lane
+list (see `--lanes`) as second opinions, or any `<ai>:<preset>` set
 `--lanes` names — then runs a reply pass over the resulting review comments. A
 composition skill: it orchestrates several reviewers plus a reply, unlike
 `gh-pr:review` (a single external AI, one aggregate comment). It submits **no
@@ -29,7 +29,7 @@ pass the number. Details: `references/shell-common-source.md`.
 |------|---------|-------------|
 | `--defer-reply M` / `--defer-reply=M` | off (inline) | Schedule `/gh-pr:reply` M **minutes** later via `session:schedule` instead of replying inline. |
 | `--no-reply` | off | Skip the reply step entirely. |
-| `--lanes L` / `--lanes=L` | `claude:default,codex:default,opencode:default,agy:default,hermes:default` | Comma-separated `<ai>:<preset>` lanes, all run in parallel by one `devx_pr_review_all_fanout` call. The same AI may appear under several presets — `opencode:default,opencode:thorough` is two independent lanes, each with its own marker, its own dedup entry and its own verdict (dEitY719/gh-verify-skills#56). Each side is one `[A-Za-z0-9_-]` token; validation is shape-only, so the authoritative AI and preset lists stay in `gh-pr:review`'s `--ai` / `--review`. A Korean preset alias (`꼼꼼`) is rejected — `--review` would normalize it to `thorough` and post a marker this skill could never find again. An empty, colon-less or repeated entry exits 2. |
+| `--lanes L` / `--lanes=L` | by `~/.dotfiles-setup-mode` (skills#34): `external` claude, opencode, hermes; `internal` claude, claude-onprem, opencode, opencode-onprem, hermes, omp; `public` / missing / unreadable / unknown claude, codex, opencode, agy, hermes — each `:default` | Overrides the mode list. Comma-separated `<ai>:<preset>` lanes, all run in parallel by one `devx_pr_review_all_fanout` call. The same AI may appear under several presets — `opencode:default,opencode:thorough` is two independent lanes, each with its own marker, its own dedup entry and its own verdict (dEitY719/gh-verify-skills#56). Each side is one `[A-Za-z0-9_-]` token; validation is shape-only, so the authoritative AI and preset lists stay in `gh-pr:review`'s `--ai` / `--review`. A Korean preset alias (`꼼꼼`) is rejected — `--review` would normalize it to `thorough` and post a marker this skill could never find again. An empty, colon-less or repeated entry exits 2. |
 | `--force-review` | off | Bypass the duplicate-review guard and re-run every `--lanes` lane even if the current head sha was already reviewed. Does not affect the Step 2.5 self-fix pass, which runs first regardless of this flag (a dirty tree gives `self:<SELF>:skip(dirty)` and `simplify:skip`). |
 | `-h` / `--help` / `help` | — | Print this help and stop. |
 

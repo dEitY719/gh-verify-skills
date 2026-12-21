@@ -95,5 +95,21 @@ chk "glue: url"         "$(glue "$U/files" --no-reply)"            "pr=898 remot
 chk "glue: number"      "$(glue 7 origin)"                         "pr=7 remote=origin reply_mode=inline"
 glue https://github.com/x/y/pull/1 >/dev/null; chk "glue: no match rc" "$?" "2"
 
+# Default --lanes by PC mode (skills#34), from a throwaway HOME.
+mkdir -p "$TMP/home"
+glue_lanes() { (cd "$TMP/repo" && HOME="$TMP/home" DOTFILES_SETUP_MODE="" DOTFILES_ROOT=/nonexistent \
+    CLAUDE_PLUGIN_ROOT="$ROOT" GH_VERIFY_ROOT="" bash "$TMP/glue.sh" "$@" 2>/dev/null | sed -n 's/^lanes=//p'); }
+FIVE=claude:default,codex:default,opencode:default,agy:default,hermes:default
+chk "glue: no mode file"    "$(glue_lanes 7 origin)" "$FIVE"
+printf 'external\n' >"$TMP/home/.dotfiles-setup-mode"
+chk "glue: external"        "$(glue_lanes 7 origin)" "claude:default,opencode:default,hermes:default"
+printf 'internal\n' >"$TMP/home/.dotfiles-setup-mode"
+chk "glue: internal"        "$(glue_lanes 7 origin)" \
+    "claude:default,claude-onprem:default,opencode:default,opencode-onprem:default,hermes:default,omp:default"
+chk "glue: --lanes wins"    "$(glue_lanes 7 origin --lanes codex:thorough)" "codex:thorough"
+chk "glue: --lanes= wins"   "$(glue_lanes 7 --lanes=agy:default)" "agy:default"
+printf 'public\n' >"$TMP/home/.dotfiles-setup-mode"
+chk "glue: public (TODO)"   "$(glue_lanes 7 origin)" "$FIVE"
+
 [ "$FAIL" -eq 0 ] && echo "PASS  normalize-pr-arg.selfcheck.sh" || echo "FAIL  normalize-pr-arg.selfcheck.sh"
 exit "$FAIL"

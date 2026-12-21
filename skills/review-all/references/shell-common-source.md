@@ -20,7 +20,7 @@ Then, in the same call, normalize a PR URL in the `<pr>` slot and call the parse
 (dEitY719/gh-verify-skills#96):
 
 ```sh
-_GVR="${GH_VERIFY_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}"; if [ -n "$_GVR" ]; then _NPA="$_GVR/skills/review-all/lib/normalize-pr-arg.sh"; [ -r "$_NPA" ] || { printf '[gh-verify:review-all] %s is not readable. On Claude Code this is a broken install.\n' "$_NPA" >&2; return 1 2>/dev/null || exit 1; }; _na=$(bash "$_NPA" "$@") || { return 2 2>/dev/null || exit 2; }; eval "set -- $_na"; fi; devx_pr_review_all_parse "$@"
+_GVR="${GH_VERIFY_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}"; if [ -n "$_GVR" ]; then _NPA="$_GVR/skills/review-all/lib/normalize-pr-arg.sh"; [ -r "$_NPA" ] || { printf '[gh-verify:review-all] %s is not readable. On Claude Code this is a broken install.\n' "$_NPA" >&2; return 1 2>/dev/null || exit 1; }; _na=$(bash "$_NPA" "$@") || { return 2 2>/dev/null || exit 2; }; eval "set -- $_na"; _hl=0; for _a in "$@"; do case "$_a" in --lanes | --lanes=*) _hl=1 ;; esac; done; [ "$_hl" = 1 ] || { _ml=$(bash "$_GVR/skills/review-all/lib/review-lanes.sh" --preset default) && set -- "$@" --lanes "$_ml"; }; fi; devx_pr_review_all_parse "$@"
 ```
 
 `lib/normalize-pr-arg.sh` turns `https://<host>/<owner>/<repo>/pull/<N>` (plus any
@@ -40,13 +40,22 @@ repo, the first in `git remote` order (alphabetical) wins. Matching is textual, 
 ssh host alias (`git@gh-work:org/repo`) or `url.insteadOf` remote does not match; pass the
 number instead (`<N> <remote>`). `normalize-pr-arg.selfcheck.sh` runs this block for real.
 
-## Step 3 — no setup-mode gate any more
+With no `--lanes` in the arguments, the same block appends `--lanes` with this PC's
+default list (skills#34): `lib/review-lanes.sh --preset default` reads
+`~/.dotfiles-setup-mode` and prints `external` = claude, opencode, hermes; `internal` =
+claude, claude-onprem, opencode, opencode-onprem, hermes, omp; anything else (`public`,
+no file, unreadable, unknown) = the old five. A lane outside the list is never started;
+an explicit `--lanes` wins. The list is shared with `gh-issue:issue-review-all`
+(the copy is byte-identical to the SSOT, `gh-issue-skills/lib/review-lanes.sh`). With
+no plugin root the step is skipped and the parser's fixed five apply.
+
+## Step 3 — the lane list is chosen in Step 1
 
 Step 3 used to load `_dotfiles_setup_mode` here to gate the `opencode` and
 `hermes` lanes to the internal PC. dEitY719/gh-verify-skills#77 D-6 and
-dEitY719/dotfiles#2069 removed that gate everywhere: every lane — `claude`,
-`codex`, `opencode`, `agy`, `hermes` — is tried on every PC, and one whose CLI
-or model env is missing simply comes back `skip`. Step 3 loads
+dEitY719/dotfiles#2069 removed that gate. skills#34 brought the mode back one step
+earlier, as the default `--lanes` Step 1 appends: every lane in that list is
+tried, and one whose CLI or model env is missing comes back `skip`. Step 3 loads
 `devx_pr_review_all.sh` with the same tiered loader as Step 1
 (`duplicate-review-guard.md` carries the block) and calls
 `devx_pr_review_all_fanout`, which sources `gh_pr_review.sh` from the

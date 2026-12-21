@@ -15,7 +15,7 @@ out.
 
 | Skill | Invoke | What it does |
 |-------|--------|--------------|
-| `review-all` | `/gh-verify:review-all <PR#> [remote] [--defer-reply M] [--no-reply] [--force-review]` | Has the running harness self-review and fix the PR first (claude: `/code-review high --fix` + `/simplify`) and pushes it, then runs claude, codex, opencode, agy and hermes over the fixed head **in parallel**, skipping any that error, aggregates their verdicts into the `review-blocked` merge-gate label, then replies inline or on a delay. Never approves. |
+| `review-all` | `/gh-verify:review-all <PR#> [remote] [--defer-reply M] [--no-reply] [--force-review]` | Has the running harness self-review and fix the PR first (claude: `/code-review high --fix` + `/simplify`) and pushes it, then runs this PC mode's reviewer list (`~/.dotfiles-setup-mode`, shared with `gh-issue:issue-review-all`) over the fixed head **in parallel**, skipping any that error, aggregates their verdicts into the `review-blocked` merge-gate label, then replies inline or on a delay. Never approves. |
 | `live` | `/gh-verify:live [<PR#>] [remote] [--url U] [--matrix full] [--dry-run]` | Attaches to the app you already have running, proves the process really is serving the PR's merge commit, then drives the PR's claims through the browser with machine-readable assertions. Findings that survive self-refutation become issues. |
 | `merged` | `/gh-verify:merged [<PR#>] [remote] [--matrix full] [--no-diff-check]` | For repos with nothing to serve: clones the merge commit into a temp dir and re-runs the checks there, so a dirty worktree cannot fake a pass. Compares which test cases actually exist in the clone versus your tree. |
 | `exception-merge-checklist` | `/gh-verify:exception-merge-checklist [<PR#>] [--skip-bisect] [--auto-fix]` | Ten read-only checks right before an exception-track hand-merge — broken rebase intermediates, lock drift, YAML damage, over-broad formatter writes, missing test mocks. `--auto-fix` stages, never commits. |
@@ -110,7 +110,7 @@ mappings and capability gaps are documented once, in
 
 What "partial" means:
 
-- **`review-all`** runs its five reviewer lanes in parallel through one shell
+- **`review-all`** runs its reviewer lanes (this PC mode's list) in parallel through one shell
   call, so it no longer needs a subagent primitive (#77). What stays partial
   is the self-fix pass: `/simplify` is a Claude Code built-in, so other
   harnesses report `simplify:n/a` and do their self-review in-session. The

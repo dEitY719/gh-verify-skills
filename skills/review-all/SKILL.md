@@ -20,8 +20,8 @@ metadata:
 
 ## Role
 
-Harness-agnostic (#77): the running harness self-reviews and fixes the PR, then all reviewers at once — claude, codex,
-opencode, agy, hermes — record a merge-gate verdict label, then a reply pass. Never approves; an erroring lane is
+Harness-agnostic (#77): the running harness self-reviews and fixes the PR, then all reviewers at once — this PC
+mode's lane list (skills#34) — record a merge-gate verdict label, then a reply pass. Never approves; an erroring lane is
 SKIPped. Sole writer of `review-blocked`, never of `review-passed`.
 
 ## Help
@@ -56,7 +56,7 @@ else `simplify:n/a`. e: **one** push; **a failed `git push` stops the run** (onl
 Run `references/duplicate-review-guard.md`'s block (dEitY719/dotfiles#1613): it skips already-reviewed lanes, then
 makes **one** `devx_pr_review_all_fanout` call (Bash timeout 600000) running every other `<ai>:<preset>` lane at once,
 540s cap each; two presets of one AI are two lanes (#56). All comment-only, no writer here (#18). Default `--lanes`:
-`claude`, `codex`, `opencode`, `agy`, `hermes` `:default`, no internal-PC gate — a missing CLI just skips that lane.
+the `~/.dotfiles-setup-mode` list Step 1 appended (`lib/review-lanes.sh`, skills#34); a missing CLI skips its lane.
 It prints `$LANES`, one `<ai>:<preset>:ok|skip <reason>` per **line**; carry it as a literal.
 
 ## Step 3.4: Orphan sweep (after every lane returns; soft-fail, WARN only)

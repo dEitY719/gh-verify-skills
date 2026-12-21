@@ -84,9 +84,10 @@ Two things this repo depends on are owned by `dEitY719/harness-skills`
 - **Description budget.** CI sums every skill description and fails past 5,440
   characters — Codex's context budget. Keep new descriptions tight.
 - **`review-all`'s parallel fan-out is behaviour, not formatting.** Step 3
-  runs every **reviewer** lane `--lanes` resolves to — by default the five
-  `claude:default`, `codex:default`, `opencode:default`, `agy:default`,
-  `hermes:default` (dEitY719/gh-verify-skills#56, #77) — **at once**, through
+  runs every **reviewer** lane `--lanes` resolves to — by default this PC
+  mode's list from `skills/review-all/lib/review-lanes.sh` (skills#34; the
+  fallback is the five `claude`, `codex`, `opencode`, `agy`, `hermes`,
+  each `:default`, dEitY719/gh-verify-skills#56, #77) — **at once**, through
   one `devx_pr_review_all_fanout` shell call that backgrounds every lane and
   waits for all of them (harness-agnostic since #77 D-8; it replaced one Agent
   per lane), and Step 3.5 aggregates their verdicts only after every lane has
