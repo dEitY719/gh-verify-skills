@@ -1,7 +1,7 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/lib/devx_pr_review_all.sh
-# Synced 2026-11-12T03:50Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shellcheck shell=bash
 # shell-common/lib/devx_pr_review_all.sh
 # Pure arg parser for the devx:pr-review-all skill. Mirrors the
@@ -65,8 +65,12 @@ devx_pr_review_all_parse() {
     # The default fan-out, spelled out as `<ai>:<preset>` pairs
     # (gh-verify-skills#56). Five lanes since #2069: claude joins so the
     # running harness reviews too, and a lane that errors is skipped rather
-    # than gated up front (devx_pr_review_all_fanout).
-    local lanes="claude:default,codex:default,opencode:default,agy:default,hermes:default"
+    # than gated up front (devx_pr_review_all_fanout). Seven since #2575: the
+    # union of the internal and external PCs' harnesses — a lane whose CLI is
+    # not installed skips with "not found in PATH" (_ai_cli_require). omp stays
+    # opt-in (--lanes omp:default) until a real run on the internal PC confirms
+    # its --no-tools stance (PR #2585 review).
+    local lanes="claude:default,claude-onprem:default,codex:default,opencode:default,opencode-onprem:default,agy:default,hermes:default"
     local _lane_rest="" _lane_item="" _lane_ai="" _lane_preset="" _lane_seen=""
 
     while [ "$#" -gt 0 ]; do

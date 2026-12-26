@@ -1,7 +1,7 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/lib/gh_host.sh
-# Synced 2026-11-10T06:55Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shell-common/lib/gh_host.sh
 # Resolve the active GitHub host and parse owner/repo from remote URLs.
 #
@@ -214,6 +214,51 @@ _gh_parse_owner_repo_url() {
     fi
     printf '%s\n' "$_gpu_slug"
     unset _gpu_url _gpu_slug _gpu_host
+}
+
+# _gh_ref_url <ref> <shorthand-host> — the one place a manifest repository
+# reference becomes a fetchable URL (#2554). Callers never compose
+# "https://<host>/<owner>/<repo>.git" or rewrite git@ themselves.
+#
+#   owner/repo            -> https://<shorthand-host>/owner/repo.git
+#   host/owner/repo...    -> https://host/owner/repo...  (3+ components)
+#   <scheme>://...        -> unchanged
+#   git@host:path         -> https://host/path  (read-only use: https suffices)
+#   anything else         -> empty output, return 1 (caller WARNs, never skips silently)
+#                            (whitespace, a leading dash, empty components)
+#
+# Two components are always owner/repo, never host/repo: no "has a dot"
+# guess, so my.org/repo stays a shorthand. <shorthand-host> is mandatory
+# because the same owner/repo means different hosts in different manifests
+# (marketplaces.json: github.com; skills-workspace-repos*.json: the
+# setup-mode host); an empty host yields no URL rather than a guessed one.
+_gh_ref_url() {
+    _gru_ref="${1:-}"
+    _gru_host="${2:-}"
+    _gru_out=""
+    case "$_gru_ref" in
+    -* | *[[:space:]]*) ;;
+    ?*://?*) _gru_out="$_gru_ref" ;;
+    git@?*:?*)
+        _gru_ref="${_gru_ref#git@}"
+        _gru_path="${_gru_ref#*:}"
+        _gru_path="${_gru_path#/}" # git@host:/o/r is the same repo as git@host:o/r
+        [ -z "$_gru_path" ] || _gru_out="https://${_gru_ref%%:*}/$_gru_path"
+        ;;
+    *[!A-Za-z0-9._/-]* | /* | */ | *//*) ;;
+    */*/*) _gru_out="https://$_gru_ref" ;;
+    */*)
+        _gru_ref="${_gru_ref%.git}" # o/r.git must not become .../o/r.git.git
+        case "$_gru_ref" in */?*) [ -z "$_gru_host" ] || _gru_out="https://$_gru_host/$_gru_ref.git" ;; esac
+        ;;
+    esac
+    unset _gru_ref _gru_host _gru_path
+    if [ -z "$_gru_out" ]; then
+        unset _gru_out
+        return 1
+    fi
+    printf '%s\n' "$_gru_out"
+    unset _gru_out
 }
 
 # _gh_host_from_url — print the GitHub host a git remote URL points at.

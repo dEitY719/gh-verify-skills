@@ -3,7 +3,8 @@
 The SKILL.md body lists these as terse rules; the full rationale lives here.
 
 - **Every reviewer lane is soft-fail — never hard-fail.** A missing CLI
-  (`command -v` empty), an unset `DOTFILES_OPENCODE_REVIEW_MODEL`, a 402, a
+  (`command -v` empty), an unset `DOTFILES_OPENCODE_REVIEW_MODEL` /
+  `DOTFILES_OPENCODE_ONPREM_REVIEW_MODEL`, an omp older than 19.2, a 402, a
   network reset, the 540s cap, or any other non-zero exit from `gh_pr_review`
   stops only that lane; `devx_pr_review_all_fanout` records it as
   `<ai>:<preset>:skip <reason>` and the other lanes and the rest of the flow
@@ -12,6 +13,11 @@ The SKILL.md body lists these as terse rules; the full rationale lives here.
   skip only if they actually fail. The Step 2.5 writers have already run
   either way. `gh-pr:review` does its own `command -v`/OPEN/draft pre-flight,
   so do **not** duplicate those as hard-fails here.
+
+- **`claude` and `claude-onprem` are two reviewers (skills#33).** They are the same
+  harness on different backends, so each has its own marker, dedup entry and
+  verdict. The same holds for `opencode` and `opencode-onprem`. `omp` runs with
+  `--no-tools`: it reads untrusted diff text and auto-approves writes by default.
 
 - **An erroring lane is a SKIP, not a lost verdict (#77 D-5 — reverses
   dEitY719/gh-verify-skills#14).** #14 split a lane that was never dispatched
@@ -53,7 +59,8 @@ The SKILL.md body lists these as terse rules; the full rationale lives here.
   soft-failing on every run, and removal was the honest fix (shadowing the
   built-in with a same-named skill and prompting the user mid-flow were both
   rejected, and both stay rejected). #77 D-4 re-admits it by the user's
-  explicit decision, but **only** as Step 2.5 substep c when `SELF=claude`,
+  explicit decision, but **only** as Step 2.5 substep c when `SELF=claude`
+  or `claude-onprem` (then the child is `claude-onprem -p`),
   and in a form that answers both objections:
 
   - It is never a `Skill()` call. The skill runs

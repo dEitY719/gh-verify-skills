@@ -40,15 +40,16 @@ on exit 2 print stderr and stop. Capture `pr`, `remote`, `reply_mode`, `reply_de
 - PR must be `OPEN` and not draft (`gh pr view <pr> -R <TARGET_REPO>`) → else exit 1 `PR #<pr> is <state>; aborting`;
   `gh auth status` must return 0 → else exit 1 with its error line.
 - **auto-fix branch context**: not on the PR head branch → `gh pr checkout <pr> -R <TARGET_REPO>`.
-- **Step 2.4 — bind SELF**: declare your harness, `SELF` = `claude|codex|opencode|agy|hermes`, else `unknown`
-  (self-fix skips, fan-out runs). Self-declared, never env-sniffed (`references/self-fix-pass.md`).
+- **Step 2.4 — bind SELF**: declare your harness, `SELF` = a lane name (`claude`, `claude-onprem`, `codex`, …), else
+  `unknown` (self-fix skips, fan-out runs). Self-declared, never env-sniffed (`references/self-fix-pass.md`).
 
 ## Step 2.5: Self-fix pass — writers run FIRST, one at a time (#77, #18)
 
 **Read `references/self-fix-pass.md` before starting**; it owns substeps a-e. a: clean-tree gate (dirty → skip all,
-go to Step 3). b: `LANES_START_TS`. c: `SELF=claude` → `claude -p "/code-review high --fix <base>"` child; other SELF →
-in-session `thorough` review, edit-only; orchestrator commits `fix(<scope>): apply self-review findings (<SELF>)`.
-d: `SELF=claude` only — exactly one edit-only `/simplify` Agent (`references/simplify-lane.md`), orchestrator commits;
+go to Step 3). b: `LANES_START_TS`. c: `SELF=claude|claude-onprem` → a child of that CLI,
+`-p "/code-review high --fix <base>"`; other SELF → in-session `thorough` review, edit-only; orchestrator commits
+`fix(<scope>): apply self-review findings (<SELF>)`.
+d: those two SELF only — exactly one edit-only `/simplify` Agent (`references/simplify-lane.md`), orchestrator commits;
 else `simplify:n/a`. e: **one** push; **a failed `git push` stops the run** (only hard-fail); drop `review-passed`.
 
 ## Step 3: Reviewer fan-out (every lane in parallel, ONE shell call)
@@ -84,12 +85,12 @@ Step 2.5 already pushed, so this step only asserts: `git status --porcelain` mus
 ## Step 6: Report
 
 Print the status line and the `Next:` line exactly as `references/report-template.md` specifies — lane rows,
-`<ai>:SKIP(<reason>)`, `self:<SELF>:<v>`, `simplify:<v>`, `orphans:<n>`, the `[WARN]` downgrades, the verdict clause.
+`<ai>:SKIP(<reason>)` / `<ai>:n/a`, `self:<SELF>:<v>`, `simplify:<v>`, `orphans:<n>`, `[WARN]`, the verdict.
 
 ## Constraints (full rationale: `references/constraints.md`)
 
 - Reviewer lanes are soft-fail and comment-only; the self-fix writers run one at a time in Step 2.5, before them.
-- `/code-review` only as Step 2.5c's `claude -p` child, never `Skill()` or a lane; never a bare `git commit`.
+- `/code-review` only as Step 2.5c's `-p` child, never `Skill()` or a lane; never a bare `git commit`.
 - Inline reply is deterministic; `--defer-reply` is minutes-only and not a guarantee.
 
 ## Related Skills

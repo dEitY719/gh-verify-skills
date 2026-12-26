@@ -1,13 +1,13 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/functions/gh_pr_review.sh
-# Synced 2026-11-12T03:50Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shellcheck shell=bash
 case $- in *i*) ;; *) [ -n "${DOTFILES_FORCE_INIT-}" ] || return 0 ;; esac
 # shell-common/functions/gh_pr_review.sh
 # gh-pr-review — synchronous PR review delegation to an external AI CLI.
 # Sibling of gh-pr-approve (gh_pr_approve.sh) and gh-pr-reply
-# (gh_pr_reply.sh). Reads the same `--ai <codex|agy|claude|opencode|hermes>`
+# (gh_pr_reply.sh). Reads the same `--ai <name>` (lib/ai_cli_registry.sh)
 # contract but does a single-shot opinion-collection run inline (no worktree
 # spawn, no detached worker) — the skill's only side effect is one PR comment
 # unless `--no-post-comment` is set.
@@ -88,6 +88,7 @@ if [ ! -d "${SHELL_COMMON:-$HOME/dotfiles/shell-common}/lib" ] && [ -n "$_drg_se
         _gpr_lib_dir=""
 fi
 for _gpr_lib in \
+    "${SHELL_COMMON:-$HOME/dotfiles/shell-common}/lib/ai_cli_registry.sh" \
     "${SHELL_COMMON:-$HOME/dotfiles/shell-common}/lib/ai_cli_run.sh" \
     "${SHELL_COMMON:-$HOME/dotfiles/shell-common}/lib/gh_pr_review_args.sh" \
     "${SHELL_COMMON:-$HOME/dotfiles/shell-common}/lib/gh_pr_review_target.sh" \
@@ -113,18 +114,18 @@ gh_pr_review_help() {
     # The hyphenated alias is the canonical user-facing command name;
     # the help text mirrors claude/skills/gh-pr-review/references/help.md
     # so `gh-pr-review -h` and `/gh-pr-review help` produce equivalent
-    # surface area.
-    cat <<'EOF'
+    # surface area. @AI_NAMES@ is the lane list from lib/ai_cli_registry.sh.
+    sed "s/@AI_NAMES@/$(_ai_cli_names '|')/g" <<'EOF'
 gh-pr-review — delegate a GitHub PR's review to an external AI CLI
 for a second opinion. Streams the AI's findings to stdout and posts
 them as a PR comment by default. Does NOT submit a decision.
 
 Usage:
-  gh-pr-review --ai <codex|agy|claude|opencode|hermes> [flags] [<pr-number>] [<remote>]
+  gh-pr-review --ai <@AI_NAMES@> [flags] [<pr-number>] [<remote>]
   gh-pr-review -h | --help | help
 
 Flags:
-  --ai <codex|agy|claude|opencode|hermes>
+  --ai <@AI_NAMES@>
                                required; external CLI to delegate to
   --review <preset>            default 'default'; KR aliases supported
                                enum: default | quick | thorough |
@@ -145,6 +146,17 @@ OpenCode:
                                skipped); prompt is attached
                                with --file; execution runs in an
                                isolated temporary directory
+  --ai opencode-onprem         same, model from
+                               DOTFILES_OPENCODE_ONPREM_REVIEW_MODEL,
+                               with --agent plan
+
+Claude:
+  --ai claude                  runs DOTFILES_CLAUDE_CLI, else claude-aws
+                               if on PATH, else claude (#2575)
+  --ai claude-onprem           claude-onprem -p, prompt on stdin
+  --ai omp                     omp -p --no-session --no-tools @<prompt-file>
+                               (omp 19.2+, older is skipped); optional
+                               model from DOTFILES_OMP_REVIEW_MODEL
 
 Hermes:
   --ai hermes                  internal AI coding CLI;

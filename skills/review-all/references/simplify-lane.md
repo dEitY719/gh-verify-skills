@@ -1,7 +1,7 @@
 # The `/simplify` lane — why it runs first, alone (dEitY719/gh-verify-skills#18)
 
 > **Since dEitY719/gh-verify-skills#77 this is Step 2.5 substep d** of the
-> self-fix pass (`self-fix-pass.md`), and runs only when `SELF=claude`
+> self-fix pass (`self-fix-pass.md`), and runs only when `SELF` is `claude` or `claude-onprem`
 > (`/simplify` is a Claude Code built-in; any other harness records
 > `SIMPLIFY=n/a`). Substep c — the self-review fix — is the second writer in
 > Step 2.5 and runs strictly before this one, committed first, so the
@@ -237,7 +237,7 @@ structural rather than a rule someone has to remember.
 | `committed` | ran, tree was dirty, commit pushed |
 | `clean` | ran, changed nothing |
 | `skip` | the clean-tree gate refused to dispatch, or the Agent could not run |
-| `n/a` | `SELF` is not `claude`, so there is no `/simplify` to run (#77 D-9) |
+| `n/a` | `SELF` is neither `claude` nor `claude-onprem`, so there is no `/simplify` to run (#77 D-9) |
 
 Step 6 prints it as `simplify:<value>` alongside the lane rows.
 

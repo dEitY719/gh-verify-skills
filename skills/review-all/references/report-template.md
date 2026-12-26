@@ -9,7 +9,7 @@ the transcript both key off these exact shapes.
 Exactly one line, `[OK]` / `[SKIP]` / `[WARN]`:
 
 ```
-[OK] PR #<pr> reviewed (claude:OK codex:SKIP(402 deactivated_workspace) opencode:OK agy:SKIP(connection reset) hermes:SKIP(hermes: command not found) self:claude:fixed simplify:committed) — reply: inline — verdict: unlabelled
+[OK] PR #<pr> reviewed (claude:OK codex:SKIP(402 deactivated_workspace) opencode:OK agy:SKIP(connection reset) hermes:n/a self:claude:fixed simplify:committed) — reply: inline — verdict: unlabelled
 ```
 
 - **Lane rows** come from `$LANES`, the record Step 3 printed from
@@ -32,14 +32,17 @@ Exactly one line, `[OK]` / `[SKIP]` / `[WARN]`:
 - **A `skip` lane is named `<ai>[:<preset>]:SKIP(<reason>)`** — never omitted.
   It feeds no verdict (#77 D-5), but the reader is still told which reviewer
   was lost and why.
+- **A lane whose CLI is not installed is `<ai>[:<preset>]:n/a`** (skills#33): its
+  reason contains `not found in PATH`. Nothing was lost, this PC does not have that
+  reviewer. Every other reason stays `SKIP(<reason>)`.
 - **`self:<SELF>:<value>`** is `$SELF_FIX` from Step 2.5 — `fixed`,
   `fixed(fallback)`, `clean` or `skip(<reason>)` (`self-fix-pass.md`);
   `self:unknown:skip(unidentified harness)` when Step 2.4 could not bind SELF.
-  For `SELF=claude`, add one line after the status line: `self-fix log: <SELF_FIX_LOG>` —
+  For `SELF=claude` or `claude-onprem`, add one line after the status line: `self-fix log: <SELF_FIX_LOG>` —
   the kept `.out` (with its `.err` sibling) from the `claude -p` child, so a reader can
   confirm the built-in `/code-review` actually ran.
 - **`simplify:<value>`** is `$SIMPLIFY` — `committed`, `clean`, `skip`, or
-  `n/a` when `SELF` is not `claude` (`simplify-lane.md`).
+  `n/a` when `SELF` is neither `claude` nor `claude-onprem` (`simplify-lane.md`).
 - **Lane errors alone never downgrade the line to `[WARN]`** (#77 F-7). A
   run where every lane and the self-fix were skipped is still `[OK] ... —
   verdict: unlabelled`, exit 0. The `[WARN]` causes are only: a dirty tree

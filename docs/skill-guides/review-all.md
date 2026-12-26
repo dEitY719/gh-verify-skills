@@ -63,12 +63,12 @@
    `force_review` `lanes` `START_TS` 를 캡처한다.
 2. **Step 2 — Pre-flight.** `TARGET_REPO` 해석, PR 이 `OPEN` 이고 draft 아님을 확인, `gh auth status` 확인,
    PR head 브랜치가 아니면 `gh pr checkout` 한다(self-fix 패스가 올바른 트리에서 돌게).
-3. **Step 2.4 — SELF 바인딩.** 모델이 자기 하네스를 선언한다 — `SELF` = `claude|codex|opencode|agy|hermes`,
+3. **Step 2.4 — SELF 바인딩.** 모델이 자기 하네스를 선언한다 — `SELF` = `claude|claude-onprem|codex|opencode|opencode-onprem|agy|hermes|omp`,
    모르면 `unknown`. 환경변수로 추측하지 않는다. `unknown` 이면 self-fix 만 건너뛰고
    (`self:unknown:skip(unidentified harness)`) 팬아웃은 그대로 돈다.
 4. **Step 2.5 — self-fix 패스 (쓰기 단계, 리뷰보다 먼저, 한 번에 하나씩).** 워킹 트리를 쓰는 단계는 이것뿐이라
    리뷰어 팬아웃보다 **먼저 혼자** 돈다(dEitY719/gh-verify-skills#18, #77). 트리가 clean 이 아니면 패스 전체를
-   건너뛴다. `SELF=claude` 면 `claude -p "/code-review high --fix <base>"` 자식 프로세스가 찾은 문제를 고치고,
+   건너뛴다. `SELF=claude`/`claude-onprem` 이면 같은 CLI 의 `-p "/code-review high --fix <base>"` 자식 프로세스가 찾은 문제를 고치고,
    이어서 edit-only `/simplify` Agent 하나가 정리한다. 다른 하네스는 세션이 직접 `gh pr diff` 를 `thorough`
    preset 기준으로 리뷰해 유효한 문제만 **파일 편집으로** 고친다(`/simplify` 는 Claude Code 내장이라
    `simplify:n/a`). 쓰기 주체는 `git revert`/`reset`/`commit`/`push` 를 하지 않고, 자기가 만들지 않은 hunk 는

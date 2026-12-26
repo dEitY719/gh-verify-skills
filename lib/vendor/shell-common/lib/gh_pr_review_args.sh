@@ -1,7 +1,7 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/lib/gh_pr_review_args.sh
-# Synced 2026-11-12T00:00Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shellcheck shell=bash
 # shell-common/lib/gh_pr_review_args.sh
 # gh-pr-review stage 1 — the pure argument parser (gh_pr_review_parse).
@@ -114,20 +114,18 @@ gh_pr_review_parse() {
     done
 
     if [ -z "$ai" ]; then
-        ux_error "missing required flag: --ai <codex|agy|claude|opencode|hermes>"
+        ux_error "missing required flag: --ai <$(_ai_cli_names '|')>"
         return 2
     fi
 
-    case "$ai" in
-    codex | agy | claude | opencode | hermes) ;;
-    *)
-        ux_error "Unknown --ai value: '$ai' (allowed: codex, agy, claude, opencode, hermes)"
+    # Lane names: lib/ai_cli_registry.sh (#2575), loaded by gh_pr_review.sh.
+    if ! _ai_cli_is_known "$ai"; then
+        ux_error "Unknown --ai value: '$ai' (allowed: $(_ai_cli_names ', '))"
         return 2
-        ;;
-    esac
+    fi
 
     if [ -n "$user" ] && [ "$ai" != "claude" ]; then
-        ux_error "--user is only valid with --ai claude (codex/agy/opencode/hermes have no multi-account routing)"
+        ux_error "--user is only valid with --ai claude (no other CLI has multi-account routing)"
         return 2
     fi
 

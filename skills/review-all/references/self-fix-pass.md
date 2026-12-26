@@ -12,8 +12,11 @@ The model declares which harness it is running in, exactly as
 `gh-issue:issue-create` Step 3.5 binds `HARNESS`:
 
 ```
-SELF=claude | codex | opencode | agy | hermes | unknown
+SELF=claude | claude-onprem | codex | opencode | opencode-onprem | agy | hermes | omp | unknown
 ```
+
+`claude-onprem` is Claude Code started through the on-prem wrapper: same harness,
+different backend, so it is its own `SELF`. Cannot tell the two apart → `claude`.
 
 Declare it from what you know about yourself. **Never** derive it from env
 variables (`CLAUDECODE`, ...): their names change between harness versions
@@ -27,8 +30,8 @@ harness)`); `/simplify` is still `n/a` and the fan-out runs as normal (#77 F-1).
 |---|---|---|---|
 | a | clean-tree gate | — | — |
 | b | `LANES_START_TS=$(date +%s)` (carry as a literal into Step 3.4) | — | — |
-| c | self review + fix (per `SELF`, below) | `claude -p` child, or the session itself | `fix(<scope>): apply self-review findings (<SELF>)` |
-| d | `/simplify` — `SELF=claude` only, else `SIMPLIFY=n/a` | one edit-only Agent | `refactor(<scope>): simplify per /simplify` |
+| c | self review + fix (per `SELF`, below) | `claude -p` / `claude-onprem -p` child, or the session itself | `fix(<scope>): apply self-review findings (<SELF>)` |
+| d | `/simplify` — `SELF=claude` or `claude-onprem` only, else `SIMPLIFY=n/a` | one edit-only Agent | `refactor(<scope>): simplify per /simplify` |
 | e | one push if any commit was made, then drop stale `review-passed` | — | — |
 
 **a — the clean-tree gate.** `git status --porcelain` must be empty. Non-empty
@@ -47,7 +50,7 @@ after `git add -A` so a rename counts under its new path, joined with `+`).
 label" block, run **once** after c and d. A failed push exits 1 before any
 reviewer lane is dispatched (#77 AC-7); the commits stay local.
 
-## c, SELF=claude — `/code-review high --fix` as a child CLI
+## c, SELF=claude or claude-onprem — `/code-review high --fix` as a child CLI
 
 `Skill(code-review, ...)` is refused (`disable-model-invocation`, see
 `constraints.md`), so the built-in runs in a **separate** `claude -p` process,
@@ -56,34 +59,48 @@ where a slash command in the prompt takes the user-input path. AC-1 spike
 acceptEdits` ran the review, printed 4 findings, edited the tree for 3, did not
 commit, rc 0, inside `timeout 580` — D-3 path 1 adopted.
 
-Run it in one Bash call with a 600000 ms tool timeout:
+The child must be the CLI that is running this session, or the self-fix runs on
+another backend. `claude-onprem` names itself; for `claude` the shared resolver
+`_ai_cli_claude_bin` picks `$DOTFILES_CLAUDE_CLI`, else `claude-aws` when it is on
+PATH (a bare `claude -p` ends in `Not logged in` on the internal PC,
+dEitY719/dotfiles#2575), else `claude`.
+
+Run it in one Bash call with a 600000 ms tool timeout; substitute the literal `SELF`:
 
 ```sh
+SELF=<claude|claude-onprem>
+_claude_bin=claude-onprem
+if [ "$SELF" = claude ]; then
+    _SC="${DOTFILES_ROOT:-$HOME/dotfiles}/shell-common"; if [ ! -f "$_SC/lib/ai_cli_registry.sh" ]; then [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] || { printf '[gh-verify:review-all] no shell-common under %s, and CLAUDE_PLUGIN_ROOT is unset. On Claude Code this is a broken install; on any other harness export CLAUDE_PLUGIN_ROOT=<plugin dir> first.\n' "$_SC" >&2; return 1 2>/dev/null || exit 1; }; _SC="$CLAUDE_PLUGIN_ROOT/lib/vendor/shell-common"; fi
+    unset -f _ai_cli_claude_bin 2>/dev/null || :; unalias _ai_cli_claude_bin 2>/dev/null || :; export SHELL_COMMON="$_SC"; [ -f "$_SC/lib/ai_cli_registry.sh" ] && . "$_SC/lib/ai_cli_registry.sh"
+    [ "$(command -v _ai_cli_claude_bin 2>/dev/null)" = _ai_cli_claude_bin ] || { unset SHELL_COMMON; printf '[gh-verify:review-all] %s did not load a usable shell-common. On Claude Code this is a broken install; on any other harness export CLAUDE_PLUGIN_ROOT=<plugin dir> first.\n' "$_SC" >&2; return 1 2>/dev/null || exit 1; }
+    _claude_bin=$(_ai_cli_claude_bin)
+fi
 _base=$(GH_HOST="$TARGET_HOST" gh pr view "$pr" -R "$TARGET_REPO" --json baseRefName -q .baseRefName)
 # Outside the worktree: in the spike, out.txt/err.txt in cwd were swept into `git add -A`.
 # Kept after the run (not /tmp, not deleted) so the child's own /code-review output is
-# the audit trail for `self:claude:*` — the report alone cannot prove the built-in ran.
+# the audit trail for `self:$SELF:*` — the report alone cannot prove the built-in ran.
 _logdir="${XDG_STATE_HOME:-$HOME/.local/state}/gh-verify/review-all"
 mkdir -p "$_logdir" || exit 1
 _log="$_logdir/selffix.$(printf '%s' "$TARGET_REPO" | tr / _).pr$pr.$(date +%Y%m%dT%H%M%S)"
 _out="$_log.out"; _err="$_log.err"
 _rc=0
-if ! command -v claude >/dev/null 2>&1; then
-    _rc=127; echo "claude CLI not found" >"$_err"
+if ! command -v "$_claude_bin" >/dev/null 2>&1; then
+    _rc=127; echo "$_claude_bin CLI not found" >"$_err"
 elif _to=$(command -v timeout || command -v gtimeout); then    # gtimeout: Homebrew coreutils
-    "$_to" 580 claude -p "/code-review high --fix ${_base:-main}" --permission-mode acceptEdits \
+    "$_to" 580 "$_claude_bin" -p "/code-review high --fix ${_base:-main}" --permission-mode acceptEdits \
         </dev/null >"$_out" 2>"$_err" || _rc=$?
 else    # shortcut: stock macOS has neither, so this one child runs unbounded; reuse
         # _gh_pr_review_timeout's POSIX fallback (dotfiles#2074) if it ever hangs --
         # source gh_pr_review.sh with DOTFILES_FORCE_INIT=1, it returns early otherwise
-    claude -p "/code-review high --fix ${_base:-main}" --permission-mode acceptEdits \
+    "$_claude_bin" -p "/code-review high --fix ${_base:-main}" --permission-mode acceptEdits \
         </dev/null >"$_out" 2>"$_err" || _rc=$?
 fi
 if [ -n "$(git status --porcelain)" ]; then
     git add -A || exit 1
     # Staged names, not porcelain $2: a rename row's $2 is the OLD path (#80).
     _scope=$(git diff --cached --name-only | cut -d/ -f1 | sort -u | paste -sd+ -)
-    git commit -m "fix(${_scope:-review-all}): apply self-review findings (claude)" || exit 1
+    git commit -m "fix(${_scope:-review-all}): apply self-review findings ($SELF)" || exit 1
     SELF_FIX=fixed
 else
     SELF_FIX=clean
@@ -96,19 +113,19 @@ fi
 echo "SELF_FIX=$SELF_FIX"; echo "SELF_FIX_LOG=$_out"; tail -n 40 "$_out"
 ```
 
-- **Abnormal exit or timeout** → `self:claude:skip(<reason>)`. Edits it already
+- **Abnormal exit or timeout** → `self:<SELF>:skip(<reason>)`. Edits it already
   made are **kept and committed** — the child was the only writer, so they have
   one known author (#77 Error Cases).
 - **Runtime fallbacks (D-3).** If the child reports findings but edits nothing,
   apply them with one edit-only
   Agent under the `simplify-lane.md` scope contract (path 2). If the slash
   command itself is rejected, run the in-session path below as claude and
-  report `self:claude:fixed(fallback)` (path 3). Neither is the default.
+  report `self:<SELF>:fixed(fallback)` (path 3). Neither is the default.
 - The child inherits the calling shell's `CLAUDE_CONFIG_DIR`, so it bills the
   same account; it is a separate process, so there is no recursion into this
   session.
 
-## c, SELF ∈ {codex, opencode, agy, hermes} — in-session review
+## c, SELF ∈ {codex, opencode, opencode-onprem, agy, hermes, omp} — in-session review
 
 No Agent, no child CLI: the running harness does the review itself (D-7).
 
@@ -128,7 +145,7 @@ No Agent, no child CLI: the running harness does the review itself (D-7).
 | `$SELF_FIX` | Meaning |
 |---|---|
 | `fixed` | findings fixed, commit made (pushed in e) |
-| `fixed(fallback)` | `SELF=claude` took D-3 path 3 |
+| `fixed(fallback)` | `SELF=claude` or `claude-onprem` took D-3 path 3 |
 | `clean` | review ran, nothing to change |
 | `skip(<reason>)` | dirty tree, unidentified harness, missing CLI, timeout, non-zero exit |
 

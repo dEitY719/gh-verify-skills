@@ -61,7 +61,7 @@ read that repo's `references/antigravity-tools.md` instead: `agy` shares
   Step 3.5 then aggregates the verdicts. The Step 2.5 self-fix writers are
   **not** lanes: they run one at a time before the fan-out, and running them
   beside it is a defect, not an optimisation (dEitY719/gh-verify-skills#18).
-- **Bind `SELF` honestly in Step 2.4.** Gemini CLI is not one of the five
+- **Bind `SELF` honestly in Step 2.4.** Gemini CLI is not one of the
   named harnesses; Antigravity declares `SELF=agy`. Any harness that cannot
   name itself declares `SELF=unknown`, which skips the self-fix pass and still
   runs the fan-out. Never derive `SELF` from env variables.

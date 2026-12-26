@@ -54,10 +54,10 @@ pass the number. Details: `references/shell-common-source.md`.
 2. Pre-flight: PR must be `OPEN` and non-draft, `gh auth` must be live, and
    check out the PR head branch if not already on it (so the self-fix pass
    acts on the right tree). Then bind `SELF` — the model declares which
-   harness it runs in (`claude|codex|opencode|agy|hermes`, else `unknown`).
+   harness it runs in (`claude|claude-onprem|codex|opencode|opencode-onprem|agy|hermes|omp`, else `unknown`).
 3. Self-fix pass — the writers run **first, one at a time**, on a tree asserted
-   clean (dEitY719/gh-verify-skills#18, #77). `SELF=claude`: a
-   `claude -p "/code-review high --fix <base>"` child process fixes the
+   clean (dEitY719/gh-verify-skills#18, #77). `SELF=claude` or `claude-onprem`: a
+   `-p "/code-review high --fix <base>"` child process of that same CLI fixes the
    findings, then one edit-only `/simplify` Agent cleans up. Any other `SELF`:
    the session reviews `gh pr diff` against the `thorough` preset and fixes
    the valid findings itself, edit-only (`simplify:n/a`). The orchestrator

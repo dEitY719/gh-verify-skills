@@ -1,7 +1,7 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/util/setup_mode_read.sh
-# Synced 2026-11-10T06:55Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shell-common/util/setup_mode_read.sh
 # SSOT for reading ~/.dotfiles-setup-mode (issue #1810).
 #
@@ -91,6 +91,16 @@ _dotfiles_setup_mode_ca() {
         internal)        echo "custom" ;;
         public|external) echo "system" ;;
         *)               echo "none" ;;
+    esac
+}
+
+# _dotfiles_setup_mode_ai_lanes [mode] — ai-ask default lane set (#2587):
+# "internal" (every registered lane plus the internal gateway-wrapper lanes
+# from DOTFILES_AI_ASK_EXTRA_LANES) or "generic" (the public CLI subset).
+_dotfiles_setup_mode_ai_lanes() {
+    case "${1-$(_dotfiles_setup_mode)}" in
+        internal) echo "internal" ;;
+        *)        echo "generic" ;;
     esac
 }
 
