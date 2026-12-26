@@ -379,7 +379,7 @@
           </li>
           <li class="pivot">
             <h3>Step 3 &mdash; 리뷰어 팬아웃<span class="step-tag">한 번의 셸 호출로 병렬</span></h3>
-            <p>먼저 중복 리뷰 가드로 현재 head sha 를 이미 리뷰한 레인을 건너뛴 뒤, 남은 <code>&lt;ai&gt;:&lt;preset&gt;</code> 레인을 <strong>한 번의 셸 호출</strong>(<code>devx_pr_review_all_fanout</code>)로 동시에 돌린다. 기본 레인은 claude &middot; codex &middot; opencode &middot; agy &middot; hermes 다섯이고, 모두 <code>gh-pr:review --ai &lt;ai&gt; --review &lt;preset&gt;</code> 에 위임하는 <strong>코멘트 전용</strong>이라 워킹 트리를 건드리지 않는다(레인당 540초 상한). PC 구분은 없다 &mdash; 모든 레인을 시도하고, 어떤 이유로든(CLI 없음, 402, 네트워크, 타임아웃) 에러가 난 레인은 <code>skip</code> 으로 끝난다.</p>
+            <p>먼저 중복 리뷰 가드로 현재 head sha 를 이미 리뷰한 레인을 건너뛴 뒤, 남은 <code>&lt;ai&gt;:&lt;preset&gt;</code> 레인을 <strong>한 번의 셸 호출</strong>(<code>devx_pr_review_all_fanout</code>)로 동시에 돌린다. 기본 레인은 <code>~/.dotfiles-setup-mode</code> 별 목록(internal: claude &middot; claude-onprem &middot; opencode &middot; opencode-onprem &middot; hermes &middot; omp, external: claude &middot; opencode &middot; hermes, 그 외: claude &middot; codex &middot; opencode &middot; agy &middot; hermes)이고, 모두 <code>gh-pr:review --ai &lt;ai&gt; --review &lt;preset&gt;</code> 에 위임하는 <strong>코멘트 전용</strong>이라 워킹 트리를 건드리지 않는다(레인당 540초 상한). 목록의 모든 레인을 시도하고, 어떤 이유로든(CLI 없음, 402, 네트워크, 타임아웃) 에러가 난 레인은 <code>skip</code> 으로 끝난다.</p>
           </li>
           <li>
             <h3>Step 3.4 &mdash; orphan 정리</h3>
@@ -408,7 +408,7 @@
         <div class="sec-head"><span class="sec-num">05</span><h2 id="h-caution">주의사항</h2></div>
         <ul class="notes">
           <li class="hard"><strong>승인하지 않는다.</strong> approve / request-changes 결정은 이 스킬 밖(<code>gh-pr:approve</code>)이다. 판정 라벨은 머지 트레인 게이트일 뿐 승인이 아니다.</li>
-          <li class="hard"><strong>Step 3 의 병렬성과 self-fix 쓰기 단계의 단독 선행은 동작 계약이다.</strong> 리뷰어 레인 다섯은 한 번의 셸 호출로 함께 돌고, <code>/code-review</code> self-fix 와 <code>/simplify</code> 는 그보다 앞서 Step 2.5 에서 하나씩 돈다. 쓰기 단계를 리뷰어와 같은 시점에 되돌려 넣으면 워킹 트리를 두 프로세스가 동시에 쓰게 되어, 리뷰 수정본이 되돌려지는 사고가 다시 열린다 (dEitY719/gh-verify-skills#18).</li>
+          <li class="hard"><strong>Step 3 의 병렬성과 self-fix 쓰기 단계의 단독 선행은 동작 계약이다.</strong> 리뷰어 레인은 모두 한 번의 셸 호출로 함께 돌고, <code>/code-review</code> self-fix 와 <code>/simplify</code> 는 그보다 앞서 Step 2.5 에서 하나씩 돈다. 쓰기 단계를 리뷰어와 같은 시점에 되돌려 넣으면 워킹 트리를 두 프로세스가 동시에 쓰게 되어, 리뷰 수정본이 되돌려지는 사고가 다시 열린다 (dEitY719/gh-verify-skills#18).</li>
           <li>리뷰어 레인은 전부 soft-fail &mdash; CLI 가 없거나 에러가 나도 hard-fail 하지 않는다. 에러 난 레인은 보고 줄에 <code>&lt;ai&gt;:SKIP(&lt;reason&gt;)</code> 로 이름이 남지만 판정에서는 제외된다(#77 D-5, #14 를 뒤집음). 판정은 <code>ok</code> 레인만으로 정해진다.</li>
           <li><code>/code-review</code> 는 Step 2.5 의 <code>claude -p</code> 자식으로만 돈다 &mdash; <code>Skill()</code> 이나 팬아웃 레인으로 부르지 않는다. bare <code>git commit</code> 을 돌리지 않는다(비인터랙티브 셸이 에디터에서 멈춘다).</li>
           <li><code>--defer-reply</code> 는 분 단위이며 보장이 아니다. 타이밍이 중요하면 결정적인 inline 답변을 쓴다.</li>

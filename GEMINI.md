@@ -55,8 +55,7 @@ read that repo's `references/antigravity-tools.md` instead: `agy` shares
 ## Capability gaps on Gemini CLI
 
 - **`review-all`'s parallel fan-out is the load-bearing part.** Step 3 runs
-  all five default reviewer lanes (`claude`, `codex`, `opencode`, `agy`,
-  `hermes`) at once through one `devx_pr_review_all_fanout` shell call, so it
+  every default reviewer lane of this PC mode (`lib/review-lanes.sh`) at once through one `devx_pr_review_all_fanout` shell call, so it
   needs only `run_shell_command`, no subagent (dEitY719/gh-verify-skills#77).
   Step 3.5 then aggregates the verdicts. The Step 2.5 self-fix writers are
   **not** lanes: they run one at a time before the fan-out, and running them
@@ -66,7 +65,7 @@ read that repo's `references/antigravity-tools.md` instead: `agy` shares
   name itself declares `SELF=unknown`, which skips the self-fix pass and still
   runs the fan-out. Never derive `SELF` from env variables.
 - `review-all` invokes other harnesses by name (`claude`, `codex`, `opencode`,
-  `agy`, `hermes`), with no internal/external PC split. Each lane is
+  `omp`, ...); only the default list depends on the PC mode. Each lane is
   soft-fail: one that errors for any reason (missing binary, 402, timeout)
   is reported as `<ai>:SKIP(<reason>)` and excluded from the verdict, never an
   abort.

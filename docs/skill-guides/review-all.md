@@ -79,8 +79,9 @@
    디스패치하지 않고 exit 1** — 이 스킬의 유일한 hard-fail 이다. 리뷰어가 낡은 remote head 를 읽게 되기 때문이다.
 5. **Step 3 — 리뷰어 팬아웃.** 먼저 중복 리뷰 가드로 현재 head sha 를 이미 리뷰한 레인을 건너뛴 뒤, 남은
    `<ai>:<preset>` 레인을 **한 번의 셸 호출**(`devx_pr_review_all_fanout`)로 동시에 돌린다. 기본 레인은
-   claude · codex · opencode · agy · hermes 다섯이고, 모두 `gh-pr:review --ai <ai> --review <preset>` 에
-   위임하는 **코멘트 전용**이라 워킹 트리를 건드리지 않는다(레인당 540초 상한). PC 구분은 없다 — 모든 레인을
+   `~/.dotfiles-setup-mode` 별 목록(internal: claude·claude-onprem·opencode·opencode-onprem·hermes·omp, external: claude·opencode·hermes, 그 외: claude·codex·opencode·agy·hermes)이고,
+   모두 `gh-pr:review --ai <ai> --review <preset>` 에
+   위임하는 **코멘트 전용**이라 워킹 트리를 건드리지 않는다(레인당 540초 상한). 목록의 모든 레인을
    시도하고, 어떤 이유로든(CLI 없음, 402, 네트워크, 타임아웃) 에러가 난 레인은 `skip` 으로 끝난다.
 6. **Step 3.4 — orphan 정리.** 레인이 남긴 자식 프로세스를 찾아 `[WARN]` 으로 보고만 하고 죽이지 않는다.
 7. **Step 3.5 — 판정 집계와 머지 게이트 라벨.** **모든 레인이 복귀한 뒤** 돈다. 이 뒤로는 push 가 없으므로
@@ -101,7 +102,7 @@
 
 - **승인하지 않는다.** approve / request-changes 결정은 이 스킬 밖(`gh-pr:approve`)이다. 판정 라벨은
   머지 트레인 게이트일 뿐 승인이 아니다.
-- **Step 3 의 병렬성과 self-fix 쓰기 단계의 단독 선행은 동작 계약이다.** 리뷰어 레인 다섯은 한 번의 셸
+- **Step 3 의 병렬성과 self-fix 쓰기 단계의 단독 선행은 동작 계약이다.** 리뷰어 레인은 모두 한 번의 셸
   호출로 함께 돌고, `/code-review` self-fix 와 `/simplify` 는 그보다 앞서 Step 2.5 에서 하나씩 돈다. 쓰기
   단계를 리뷰어와 같은 시점에 되돌려 넣으면 워킹 트리를 두 프로세스가 동시에 쓰게 되어, 리뷰 수정본이 되돌려지는 사고가 다시 열린다
   (dEitY719/gh-verify-skills#18).

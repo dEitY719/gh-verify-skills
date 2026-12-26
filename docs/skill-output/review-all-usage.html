@@ -309,7 +309,7 @@
             <span class="lbl">리뷰 레인</span>
             <span>
               claude, codex, opencode, agy, hermes
-              <br><span class="text-secondary">(Step 3 에서 한 번의 셸 호출로 병렬, PC 구분 없음. 에러 난 레인은 <code class="inl">&lt;ai&gt;:SKIP(&lt;사유&gt;)</code> 로 남고 판정에서 제외된다)</span>
+              <br><span class="text-secondary">(Step 3 에서 한 번의 셸 호출로 병렬, PC 모드별 기본 목록, 예시는 그 외 PC. 에러 난 레인은 <code class="inl">&lt;ai&gt;:SKIP(&lt;사유&gt;)</code> 로 남고 판정에서 제외된다)</span>
               <span class="lanes">
                 <span class="lane fanout">self-fix (Step 2.5)</span>
                 <span class="lane">claude</span>
@@ -359,7 +359,7 @@
         <div class="notes">
           <p class="note">
             실행하면 이미 머지되어 게이트를 통과한 실제 PR 에 리뷰 코멘트와 라벨을 <strong>새로 쓰고</strong>,
-            외부 AI CLI 5개 레인을 실제로 호출한다. 되돌리기 어렵고 바깥으로 나가는 쓰기 작업이므로
+            외부 AI CLI 레인을 실제로 호출한다. 되돌리기 어렵고 바깥으로 나가는 쓰기 작업이므로
             사용자 확인 없이 돌리지 않았다.
           </p>
           <p class="note">

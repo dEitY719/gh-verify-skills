@@ -18,7 +18,7 @@ PR 번호  ──▶  /gh-verify:review-all  ──▶  레인별 리뷰 + 게�
 - self-fix 패스 — Step 2.5 에서 리뷰보다 먼저, 한 번에 하나씩. `SELF=claude`/`claude-onprem` 이면
   같은 CLI 의 `-p "/code-review high --fix <base>"` 자식 뒤에 `/simplify`, 다른 하네스는 in-session `thorough` 리뷰
   (`simplify:n/a`). 보고 줄에 `self:<SELF>:<결과>` 로 남는다
-- 리뷰 레인 — claude, codex, opencode, agy, hermes (Step 3 에서 한 번의 셸 호출로 병렬, PC 구분 없음.
+- 리뷰 레인 — claude, codex, opencode, agy, hermes (Step 3 에서 한 번의 셸 호출로 병렬, PC 모드별 기본 목록, 예시는 그 외 PC.
   에러 난 레인은 `<ai>:SKIP(<사유>)` 로 남고 판정에서 제외된다)
 
 ## 3. 결과
@@ -33,7 +33,7 @@ PR 번호  ──▶  /gh-verify:review-all  ──▶  레인별 리뷰 + 게�
 | 대상 PR 라벨 | 이미 `review-passed` — 머지 게이트를 통과한 PR 이다 |
 
 실행하면 이미 머지되어 게이트를 통과한 실제 PR 에 리뷰 코멘트와 라벨을 **새로 쓰고**,
-외부 AI CLI 5개 레인을 실제로 호출한다. 되돌리기 어렵고 바깥으로 나가는 쓰기 작업이므로
+외부 AI CLI 레인을 실제로 호출한다. 되돌리기 어렵고 바깥으로 나가는 쓰기 작업이므로
 사용자 확인 없이 돌리지 않았다.
 
 `--no-reply` 를 붙여도 답변 패스만 건너뛸 뿐 레인 팬아웃과 집계 코멘트 게시는 그대로
