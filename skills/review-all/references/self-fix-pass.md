@@ -16,7 +16,8 @@ SELF=claude | claude-onprem | codex | opencode | opencode-onprem | agy | hermes 
 ```
 
 `claude-onprem` is Claude Code started through the on-prem wrapper: same harness,
-different backend, so it is its own `SELF`. Cannot tell the two apart → `claude`.
+different backend, so it is its own `SELF`. No `claude-onprem` on PATH → `claude`. On a
+PC that has it, if you cannot tell the two apart → `unknown`, never a guess.
 
 Declare it from what you know about yourself. **Never** derive it from env
 variables (`CLAUDECODE`, ...): their names change between harness versions

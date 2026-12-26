@@ -47,7 +47,8 @@ claude, claude-onprem, opencode, opencode-onprem, hermes, omp; anything else (`p
 no file, unreadable, unknown) = the old five. A lane outside the list is never started;
 an explicit `--lanes` wins. The list is shared with `gh-issue:issue-review-all`
 (the copy is byte-identical to the SSOT, `gh-issue-skills/lib/review-lanes.sh`). With
-no plugin root the step is skipped and the parser's fixed five apply.
+no plugin root the step is skipped and the parser's own mode-blind default applies:
+every registered name except `omp`.
 
 ## Step 3 — the lane list is chosen in Step 1
 

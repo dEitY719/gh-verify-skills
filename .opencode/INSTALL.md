@@ -46,8 +46,8 @@ recognise; this repo keeps no copy on purpose. Short version:
 - "Create a todo" -> `todowrite`
 - "Invoke a skill" -> OpenCode's native `skill` tool
 - "Dispatch a subagent" -> OpenCode has no parallel subagent primitive, and
-  `review-all` no longer needs one: Step 3 runs all five default reviewer
-  lanes (`claude`, `codex`, `opencode`, `agy`, `hermes`) in parallel through
+  `review-all` no longer needs one: Step 3 runs every default reviewer
+  lane of this PC mode (`lib/review-lanes.sh`) in parallel through
   one `devx_pr_review_all_fanout` shell call (dEitY719/gh-verify-skills#77).
   A lane that errors is reported as `<ai>:SKIP(<reason>)` and excluded from
   the verdict. Before that, Step 2.4 binds `SELF=opencode` and Step 2.5 runs
