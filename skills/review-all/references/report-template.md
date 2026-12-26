@@ -33,8 +33,10 @@ Exactly one line, `[OK]` / `[SKIP]` / `[WARN]`:
   It feeds no verdict (#77 D-5), but the reader is still told which reviewer
   was lost and why.
 - **A lane whose CLI is not installed is `<ai>[:<preset>]:n/a`** (skills#33): its
-  reason contains `not found in PATH`. Nothing was lost, this PC does not have that
-  reviewer. Every other reason stays `SKIP(<reason>)`.
+  reason contains `Required CLI '<ai>' not found in PATH`, naming the lane itself.
+  Nothing was lost, this PC does not have that reviewer. Every other reason stays
+  `SKIP(<reason>)`, including another missing tool (`jq` for `agy`) or a bad
+  `DOTFILES_CLAUDE_CLI` path.
 - **`self:<SELF>:<value>`** is `$SELF_FIX` from Step 2.5 — `fixed`,
   `fixed(fallback)`, `clean` or `skip(<reason>)` (`self-fix-pass.md`);
   `self:unknown:skip(unidentified harness)` when Step 2.4 could not bind SELF.
